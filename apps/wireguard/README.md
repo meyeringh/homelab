@@ -48,7 +48,6 @@ active at a time, and internet traffic goes phone → Proton directly
   update in place).
 - Set the WireGuard app as always-on VPN in Android settings.
 - Using the tunnels from inside the home network requires NAT hairpin
-  on the router (works like rustdesk); otherwise toggle the tunnel off
-  at home.
+  on the router; otherwise toggle the tunnel off at home.
 - All tunnels share the private key of one Proton config (Proton
   registers keys account-wide), so the server needs only one phone peer.
