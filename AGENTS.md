@@ -25,7 +25,7 @@ system/         argocd, blackbox-exporter, cert-manager, cloudflare-ddns,
 platform/       dex, external-secrets, global-secrets, grafana, kanidm, proton,
                 renovate
 apps/           actualbudget, home, jellyfin, minecraft, nextcloud, paperless,
-                rustdesk, tailscale, vaultwarden, webtrees, wireguard
+                vaultwarden, webtrees, wireguard
 external/       OpenTofu: Cloudflare DNS + API tokens, ntfy, extra secrets
 test/           Go smoke tests (terratest)
 scripts/        Operational helpers, see below
@@ -69,11 +69,10 @@ Everything is LAN/VPN-only by IP, and that is deliberate.
   192.168.1.8/30, so every `*.meyeringh.org` service record published by
   external-dns resolves to an **RFC1918 address**. Public DNS, private target: not
   reachable from the internet.
-- Two names are intentionally public. `system/cloudflare-ddns` overwrites
-  `wg.meyeringh.org` and `rustdesk.meyeringh.org` with the WAN address every 5
-  minutes; both depend on router port forwards.
-- Remote access is WireGuard (`apps/wireguard`, LB IP 192.168.1.6) or Tailscale
-  (`apps/tailscale`, subnet router advertising 192.168.1.0/24).
+- One name is intentionally public. `system/cloudflare-ddns` overwrites
+  `wg.meyeringh.org` with the WAN address every 5 minutes; it depends on a
+  router port forward.
+- Remote access is WireGuard only (`apps/wireguard`, LB IP 192.168.1.6).
 - The apex `meyeringh.org` and `www` point at GitHub Pages
   (`meyeringh/meyeringh-org`); unrelated to the cluster.
 - There are no NetworkPolicies and no gateway-level authentication. Each app's own
@@ -85,8 +84,8 @@ Everything is LAN/VPN-only by IP, and that is deliberate.
   `global-secrets` (or `proton` for SMTP).
 - `platform/global-secrets` runs a Go Job that generates random values listed in
   `files/secret-generator/config.yaml` into the `global-secrets` namespace.
-- Externally-sourced values (Cloudflare tokens, ntfy, restic/S3, Tailscale auth
-  key, Renovate PAT, WireGuard key) come from OpenTofu in `external/`, driven by
+- Externally-sourced values (Cloudflare tokens, ntfy, restic/S3, Renovate PAT,
+  WireGuard key) come from OpenTofu in `external/`, driven by
   the untracked `external/terraform.tfvars`.
 - The `kanidm.dex` credential is the exception: it is created imperatively by
   `scripts/hacks` (`make post-install`), because it can only be minted after

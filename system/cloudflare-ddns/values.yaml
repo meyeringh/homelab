@@ -7,7 +7,7 @@ app-template:
             repository: favonia/cloudflare-ddns
             tag: "1.18.0"
           env:
-            IP4_DOMAINS: rustdesk.meyeringh.org,wg.meyeringh.org
+            IP4_DOMAINS: wg.meyeringh.org
             UPDATE_CRON: "@every 5m"
             CLOUDFLARE_API_TOKEN:
               valueFrom:

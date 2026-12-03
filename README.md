@@ -25,18 +25,17 @@ longer describes this setup. Thanks to Khue for the foundation.
 Services live in three directories that ArgoCD scans automatically:
 `system/` (cluster infrastructure), `platform/` (identity, secrets, observability,
 Renovate) and `apps/` (Nextcloud, Vaultwarden, Jellyfin, Home Assistant,
-Paperless, Webtrees, Actual Budget, Minecraft, RustDesk, Tailscale,
-WireGuard).
+Paperless, Webtrees, Actual Budget, Minecraft, WireGuard).
 
 ## Network
 
 Services are reachable on the LAN and over VPN only. The Gateway holds an address
 from the Cilium load-balancer pool (192.168.1.4/30, 192.168.1.8/30), so the public
 `*.meyeringh.org` DNS records published by external-dns point at private
-addresses. Remote access is WireGuard or Tailscale.
+addresses. Remote access is WireGuard.
 
-The two exceptions, both pointed at the WAN address by `cloudflare-ddns`:
-`wg.meyeringh.org` (the VPN endpoint itself) and `rustdesk.meyeringh.org`.
+The one exception, pointed at the WAN address by `cloudflare-ddns`:
+`wg.meyeringh.org` (the VPN endpoint itself).
 
 ## Hardware
 
