@@ -45,6 +45,18 @@ def home_pubkey_from_cluster():
         text=True).strip()
 
 
+def home_psk_from_cluster(peer):
+    # The secret holds 32 characters; their base64 form, which is how
+    # Kubernetes stores them, is the key the server is configured with.
+    psk = subprocess.check_output(
+        ["kubectl", "--kubeconfig", "metal/kubeconfig.yaml", "-n", "global-secrets",
+         "get", "secret", "wireguard.psk", "-o", f"jsonpath={{.data.{peer}}}"],
+        text=True).strip()
+    if not psk:
+        sys.exit(f"no preshared key for peer {peer!r} in global-secrets/wireguard.psk")
+    return psk
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -52,6 +64,8 @@ def main():
     ap.add_argument("--identity", help="Proton conf providing the shared private key (default: first)")
     ap.add_argument("--home-endpoint", default="wg.meyeringh.org:51820")
     ap.add_argument("--home-pubkey", help="homelab server public key (default: fetch via kubectl)")
+    ap.add_argument("--home-psk", help="homelab preshared key (default: fetch via kubectl)")
+    ap.add_argument("--peer-name", default="phone", help="peer name in apps/wireguard/values.yaml")
     ap.add_argument("--lan-cidr", default="192.168.1.0/24")
     ap.add_argument("--out", default="wg-phone-configs")
     ap.add_argument("--qr", action="store_true", help="print QR codes for the WireGuard app")
@@ -63,6 +77,7 @@ def main():
 
     identity = parse_conf(args.identity or confs[0])["Interface"]
     home_pubkey = args.home_pubkey or home_pubkey_from_cluster()
+    home_psk = args.home_psk or home_psk_from_cluster(args.peer_name)
 
     outdir = Path(args.out)
     outdir.mkdir(parents=True, exist_ok=True)
@@ -82,6 +97,7 @@ Endpoint = {peer["Endpoint"]}
 [Peer]
 # homelab
 PublicKey = {home_pubkey}
+PresharedKey = {home_psk}
 AllowedIPs = {args.lan_cidr}
 Endpoint = {args.home_endpoint}
 PersistentKeepalive = 25

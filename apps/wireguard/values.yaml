@@ -71,6 +71,8 @@ app-template:
 # the external secret (see templates/secret.yaml and external/terraform.tfvars).
 # allowedIPs must match the Address of the peer's Proton identity config,
 # see scripts/wireguard-phone-config.
+# Each peer needs a preshared key of the same name in the wireguard.psk
+# secret (platform/global-secrets/files/secret-generator/config.yaml).
 peers:
   - name: phone
     publicKey: g4BdJEBPjKrN6n+TeRDAI8wPtSTcmsTgnN6uRDcWcAk=
