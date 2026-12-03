@@ -84,3 +84,11 @@
     - key: apiKey
       length: 32
       special: false
+
+# WireGuard preshared keys, one per peer name in apps/wireguard/values.yaml.
+# The length is fixed: the 32 characters are base64-encoded into the 32-byte key.
+- name: wireguard.psk
+  data:
+    - key: phone
+      length: 32
+      special: false

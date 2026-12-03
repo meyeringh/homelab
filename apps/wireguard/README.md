@@ -33,7 +33,8 @@ active at a time, and internet traffic goes phone → Proton directly
    Put the printed `publicKey`/`allowedIPs` into `peers` in
    `values.yaml`, push, and wait for ArgoCD to sync. Then scan the QR
    codes in the WireGuard app (one tunnel per Proton server) and delete
-   the generated configs.
+   the generated configs. They contain the peer's preshared key, which
+   the script reads from the cluster (`--peer-name`, default `phone`).
 
 5. Verify:
 
@@ -51,3 +52,14 @@ active at a time, and internet traffic goes phone → Proton directly
   on the router; otherwise toggle the tunnel off at home.
 - All tunnels share the private key of one Proton config (Proton
   registers keys account-wide), so the server needs only one phone peer.
+- Every peer has a preshared key, so a break of Curve25519 alone does
+  not open the tunnel. The keys are generated into the `wireguard.psk`
+  secret in `global-secrets`, one entry per peer name; a new peer needs
+  an entry in `platform/global-secrets/files/secret-generator/config.yaml`.
+  To add the key to an existing tunnel, show it as a QR code and paste
+  it into the homelab peer in the WireGuard app:
+
+  ```bash
+  KUBECONFIG=metal/kubeconfig.yaml kubectl -n global-secrets get secret wireguard.psk \
+    -o jsonpath='{.data.phone}' | qrencode -t ansiutf8
+  ```
