@@ -45,13 +45,14 @@ app-template:
             - secret: "{{ .Release.Name }}-secret"
             - secret: "paperless-sso-secrets"
           probes:
-            # 3.5.0 restricts ALLOWED_HOSTS to PAPERLESS_URL + localhost; kubelet probes with the pod IP
+            # 3.5.0 restricts ALLOWED_HOSTS to PAPERLESS_URL + localhost; kubelet probes with the pod IP.
+            # There is no health endpoint: unknown /api/ paths are a 404 since 3.6.0, so probe the login page.
             liveness:
               enabled: true
               custom: true
               spec:
                 httpGet:
-                  path: /api/health
+                  path: /accounts/login/
                   port: 8000
                   httpHeaders:
                     - name: Host
@@ -63,7 +64,7 @@ app-template:
               custom: true
               spec:
                 httpGet:
-                  path: /api/health
+                  path: /accounts/login/
                   port: 8000
                   httpHeaders:
                     - name: Host
@@ -74,7 +75,7 @@ app-template:
               custom: true
               spec:
                 httpGet:
-                  path: /api/health
+                  path: /accounts/login/
                   port: 8000
                   httpHeaders:
                     - name: Host
