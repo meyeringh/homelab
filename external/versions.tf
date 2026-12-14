@@ -1,12 +1,24 @@
 terraform {
-  required_version = "~> 1.7"
+  required_version = "~> 1.8"
 
-  backend "remote" {
-    hostname     = "app.terraform.io"
-    organization = "meyeringh"
+  # Local backend: terraform.tfstate is committed, encrypted with var.state_passphrase
+  encryption {
+    key_provider "pbkdf2" "state" {
+      passphrase = var.state_passphrase
+    }
 
-    workspaces {
-      name = "homelab-external"
+    method "aes_gcm" "state" {
+      keys = key_provider.pbkdf2.state
+    }
+
+    state {
+      method   = method.aes_gcm.state
+      enforced = true
+    }
+
+    plan {
+      method   = method.aes_gcm.state
+      enforced = true
     }
   }
 

@@ -87,6 +87,12 @@ Everything is LAN/VPN-only by IP, and that is deliberate.
 - Externally-sourced values (Cloudflare tokens, ntfy, restic/S3, Renovate PAT,
   WireGuard key) come from OpenTofu in `external/`, driven by
   the untracked `external/terraform.tfvars`.
+- OpenTofu state is the committed `external/terraform.tfstate`, encrypted
+  client-side (PBKDF2 + AES-GCM) with `state_passphrase` from
+  `terraform.tfvars`. There is no remote backend. An apply rewrites the file —
+  commit it, or the next checkout plans against stale state.
+  Without the passphrase the state is unreadable and has to be rebuilt with
+  `tofu import`.
 - The `kanidm.dex` credential is the exception: it is created imperatively by
   `scripts/hacks` (`make post-install`), because it can only be minted after
   Kanidm is running.
@@ -140,7 +146,7 @@ make                # metal system external smoke-test post-install clean
 make configure      # scripts/configure — rewrite domain/IPs for a fork
 make metal          # Ansible: PXE boot + cluster (boot re-arms PXE on the LAN)
 make system         # Render and apply ArgoCD via system/bootstrap.yml
-make external       # OpenTofu apply (needs HCP Terraform login)
+make external       # OpenTofu apply (local state, commit it afterwards)
 make smoke-test     # Go smoke tests against live HTTPRoute hostnames
 make post-install   # scripts/hacks — Kanidm groups + the Dex OAuth2 client
 make backup         # Create VolSync ReplicationSources
@@ -195,7 +201,7 @@ Do not mistake these for bugs to fix silently; they are tracked debt.
   `idm_admin` passwords on every `make post-install`.
 - Five near-identical CNPG `Cluster` templates hardcode `postgresql:17.5`.
 - `test/tools_test.go` version constraints are all below what the flake ships, so
-  `make test` fails there; `test/external_test.go` needs HCP Terraform credentials.
+  `make test` fails there.
 - `test/go.mod` still declares the upstream module path and `replace`s terratest
   with a third party's fork.
 - Blackbox probes are scraped but no PrometheusRule alerts on them.

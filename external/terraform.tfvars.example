@@ -1,3 +1,6 @@
+# openssl rand -base64 32; losing it means recreating the state
+state_passphrase = "at-least-16-characters"
+
 # https://dash.cloudflare.com/profile
 cloudflare_email = "myaccount@example.com"
 # https://developers.cloudflare.com/fundamentals/setup/find-account-and-zone-ids

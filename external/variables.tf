@@ -1,3 +1,9 @@
+variable "state_passphrase" {
+  type        = string
+  description = "Encrypts terraform.tfstate, which is committed to this repo"
+  sensitive   = true
+}
+
 variable "cloudflare_email" {
   type = string
 }

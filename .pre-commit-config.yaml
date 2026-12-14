@@ -19,8 +19,19 @@ repos:
     hooks:
       - id: helmlint
       - id: tofu-fmt
-      - id: tofu-validate
       - id: tflint
       - id: shellcheck
       - id: gofmt
       - id: golint
+  - repo: local
+    hooks:
+      # gruntwork's tofu-validate runs `tofu init -backend=false`, which
+      # disables encryption and then fails to read the encrypted state
+      - id: tofu-validate
+        name: OpenTofu validate
+        entry: >-
+          sh -c 'tofu -chdir=external init -input=false >/dev/null
+          && tofu -chdir=external validate'
+        language: system
+        files: ^external/.*\.tf$
+        pass_filenames: false

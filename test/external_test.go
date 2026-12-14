@@ -16,6 +16,8 @@ func TestTerraformExternal(t *testing.T) {
 
 	terraformOptions := terraform.WithDefaultRetryableErrors(t, &terraform.Options{
 		TerraformDir: exampleFolder,
+		// The copy holds neither state nor tfvars; the encryption block still needs a passphrase to initialize
+		EnvVars: map[string]string{"TF_VAR_state_passphrase": "validate-only-passphrase"},
 	})
 
 	terraform.Init(t, terraformOptions)
