@@ -45,13 +45,53 @@ home-assistant:
     - name: TZ
       value: Europe/Berlin
 
-  # Sat at 470-490Mi with a 500Mi limit; loading the matter integration tipped
-  # it into OOMKill
+  # Sat at 630Mi with a 768Mi limit before Spook was added, close enough that
+  # a grep run inside the container got it OOMKilled
   resources:
     requests:
-      memory: 768Mi
+      memory: 1Gi
     limits:
-      memory: 768Mi
+      memory: 1Gi
+
+  # Installs the Spook custom integration (https://spook.boo) into the config
+  # volume; device-sync creates its config entry. Only downloads when the
+  # version changes, and a failed download keeps what is installed so that it
+  # never blocks Home Assistant from starting. Do not also install Spook from
+  # the Marketplace: this would put the pinned version back on every restart.
+  initContainers:
+    - name: install-spook
+      image: docker.io/library/alpine:3.25
+      env:
+        - name: SPOOK_VERSION
+          # renovate: datasource=github-releases depName=frenck/spook
+          value: "v6.0.0"
+      command:
+        - sh
+        - -c
+        - |
+          dest=/config/custom_components/spook
+          [ "$(cat "$dest/.version" 2>/dev/null)" = "$SPOOK_VERSION" ] && exit 0
+          if wget -qO /tmp/spook.zip "https://github.com/frenck/spook/releases/download/$SPOOK_VERSION/spook.zip" \
+            && unzip -q /tmp/spook.zip -d /tmp/spook; then
+            echo "$SPOOK_VERSION" > /tmp/spook/.version
+            rm -rf "$dest" && mkdir -p /config/custom_components && mv /tmp/spook "$dest"
+          else
+            echo "spook $SPOOK_VERSION: download failed, keeping what is installed" >&2
+          fi
+      volumeMounts:
+        - name: home-home-assistant
+          mountPath: /config
+
+  # The ConfigMap is mounted as a directory, not by subPath, so an edit to the
+  # dashboard reaches the running pod without a restart
+  additionalVolumes:
+    - name: dashboards
+      configMap:
+        name: home-assistant-dashboards
+  additionalMounts:
+    - name: dashboards
+      mountPath: /config/dashboards
+      readOnly: true
 
   service:
     type: ClusterIP
@@ -84,6 +124,9 @@ home-assistant:
     #    never remove them.
     # prometheus: is hardcoded rather than keyed off serviceMonitor.enabled
     # (upstream does that) because the merge could not remove it again anyway.
+    # lovelace: registers files/lovelace-home.yaml as a YAML dashboard. Making it
+    # the default one is a UI setting (Settings > Dashboards), kept in
+    # .storage/frontend.system_data.
     templateConfig: |-
       default_config:
       prometheus:
@@ -94,6 +137,14 @@ home-assistant:
       automation: !include automations.yaml
       script: !include scripts.yaml
       scene: !include scenes.yaml
+
+      lovelace:
+        dashboards:
+          dashboard-home:
+            mode: yaml
+            title: Home
+            icon: mdi:home
+            filename: dashboards/home.yaml
 
   persistence:
     enabled: true

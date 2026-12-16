@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: home-assistant-dashboards
+data:
+  home.yaml: |
+{{ .Files.Get "files/lovelace-home.yaml" | indent 4 }}

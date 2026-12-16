@@ -1,0 +1,79 @@
+title: Home
+views:
+  - title: Home
+    path: overview
+    icon: mdi:home
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        column_span: 3
+        cards:
+          # lock-open-door asks for confirmation before it fires the opener
+          - type: tile
+            entity: lock.front_door
+            features:
+              - type: lock-open-door
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: input_boolean.urlaubsmodus
+            features:
+              - type: toggle
+            grid_options:
+              columns: 6
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: Summaries
+            heading_style: title
+          - <<: &summary
+              type: home-summary
+              grid_options:
+                columns: 6
+            summary: light
+            tap_action:
+              action: navigate
+              navigation_path: /light?historyBack=1
+          - <<: *summary
+            summary: climate
+            tap_action:
+              action: navigate
+              navigation_path: /climate?historyBack=1
+          - <<: *summary
+            summary: security
+            tap_action:
+              action: navigate
+              navigation_path: /security?historyBack=1
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: Areas
+            heading_style: title
+          - <<: &area
+              type: area
+              display_type: compact
+              vertical: true
+              sensor_classes:
+                - temperature
+              grid_options:
+                rows: 2
+                columns: 4
+            area: living_room
+            navigation_path: /dashboard-home/areas-living_room
+          - {<<: *area, area: kitchen, navigation_path: /dashboard-home/areas-kitchen}
+          - {<<: *area, area: bedroom, navigation_path: /dashboard-home/areas-bedroom}
+          - {<<: *area, area: bathroom, navigation_path: /dashboard-home/areas-bathroom}
+          - {<<: *area, area: hallway, navigation_path: /dashboard-home/areas-hallway}
+          - {<<: *area, area: balcony, navigation_path: /dashboard-home/areas-balcony}
+          - {<<: *area, area: landing, navigation_path: /dashboard-home/areas-landing}
+  # Area pages of the built-in Home dashboard, so the area cards stay in here
+  - {title: Living Room, path: areas-living_room, subview: true, strategy: {type: home-area, area: living_room}}
+  - {title: Kitchen, path: areas-kitchen, subview: true, strategy: {type: home-area, area: kitchen}}
+  - {title: Bedroom, path: areas-bedroom, subview: true, strategy: {type: home-area, area: bedroom}}
+  - {title: Bathroom, path: areas-bathroom, subview: true, strategy: {type: home-area, area: bathroom}}
+  - {title: Hallway, path: areas-hallway, subview: true, strategy: {type: home-area, area: hallway}}
+  - {title: Balcony, path: areas-balcony, subview: true, strategy: {type: home-area, area: balcony}}
+  - {title: Landing, path: areas-landing, subview: true, strategy: {type: home-area, area: landing}}
