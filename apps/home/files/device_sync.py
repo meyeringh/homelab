@@ -77,5 +77,16 @@ for svc in DEVICES.get("wyoming") or []:
         print(f"{svc['name']}: already configured")
         continue
     failed |= not add_device("wyoming", svc["name"], [{"host": svc["host"], "port": svc["port"]}])
+# group helpers have no unique id either; after the esphome devices, whose entities they hold
+group_titles = {e["title"] for e in api("/api/config/config_entries/entry?domain=group")}
+for grp in DEVICES.get("groups") or []:
+    if grp["name"] in group_titles:
+        print(f"{grp['name']}: already configured")
+        continue
+    failed |= not add_device(
+        "group",
+        grp["name"],
+        [{"next_step_id": grp["domain"]}, {"name": grp["name"], "entities": grp["entities"], "hide_members": False}],
+    )
 
 sys.exit(1 if failed else 0)

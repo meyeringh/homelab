@@ -24,6 +24,32 @@ views:
               - type: toggle
             grid_options:
               columns: 6
+          # cover.rollos is the group helper device-sync creates
+          - type: tile
+            entity: cover.rollos
+            features:
+              - type: cover-open-close
+            features_position: inline
+            grid_options:
+              columns: 12
+          - type: gauge
+            entity: sensor.wifi_smart_switch_carbon_dioxide
+            name: CO₂
+            min: 400
+            max: 2000
+            severity:
+              green: 0
+              yellow: 1000
+              red: 1500
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.power_meter_active_power
+            name: Strom
+            features:
+              - type: trend-graph
+            grid_options:
+              columns: 6
       - type: grid
         column_span: 3
         cards:

@@ -35,6 +35,18 @@ wyoming:
       port: 10200
       title: piper
 
+# Group helpers (synced by device-sync job). name is the config entry title the
+# sync job uses to detect existing entries, so don't rename them in the UI
+groups:
+  - name: Rollos
+    domain: cover
+    entities:
+      - cover.blinds_controller_rollo_1
+      - cover.blinds_controller_rollo_2
+      - cover.blinds_controller_rollo_3
+      - cover.blinds_controller_rollo_4
+      - cover.blinds_controller_rollo_5
+
 # Matter server the matter integration connects to (synced by device-sync job).
 # Resolves to the node IP since the matter controller runs on the host network
 matter:
