@@ -43,6 +43,7 @@ views:
               red: 1500
             grid_options:
               columns: 6
+              rows: 2
           - type: tile
             entity: sensor.power_meter_active_power
             name: Strom
