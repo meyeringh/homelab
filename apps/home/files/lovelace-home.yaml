@@ -12,6 +12,8 @@ views:
           # lock-open-door asks for confirmation before it fires the opener
           - type: tile
             entity: lock.front_door
+            # its friendly name leads with the Shelly's device name
+            name: Haustür
             features:
               - type: lock-open-door
             grid_options:
