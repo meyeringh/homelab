@@ -7,7 +7,7 @@ app-template:
         paperless:
           image:
             repository: ghcr.io/paperless-ngx/paperless-ngx
-            tag: 3.6.1
+            tag: 3.6.2
           resources:
             requests:
               memory: 2500Mi
