@@ -76,7 +76,7 @@ home-assistant:
       env:
         - name: SPOOK_VERSION
           # renovate: datasource=github-releases depName=frenck/spook
-          value: "v6.0.0"
+          value: "v6.1.0"
       command:
         - sh
         - -c
