@@ -76,7 +76,7 @@ app-template:
                 failureThreshold: 60
           image:
             repository: dtjs48jkt/webtrees
-            tag: 2.2.6
+            tag: 2.2.7
           env:
             DB_TYPE: postgres
             DB_HOST: webtrees-postgres-rw
