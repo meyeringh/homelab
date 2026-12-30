@@ -10,7 +10,8 @@ spec:
       restartPolicy: Never
       containers:
         - name: secret-generator
-          image: golang:1.26-alpine
+          # Follows go.mod so that Renovate cannot bump one without the other
+          image: docker.io/library/golang:{{ .Files.Get "files/secret-generator/go.mod" | regexFind "(?m)^go [0-9]+\\.[0-9]+" | trimPrefix "go " }}-alpine
           workingDir: /go/src/secret-generator
           command:
             - sh
