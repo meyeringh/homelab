@@ -23,6 +23,9 @@ rook-ceph-cluster:
       osd:
         # 0 disables BLUESTORE_SLOW_OP_ALERT entirely; the HDD OSDs are simply slow.
         bluestore_slow_ops_warn_threshold: "0"
+        # Ceph 21 raised this from 512K to 4M for faster devices. On these HDDs
+        # that took write latency during deep scrubs from ~0.2s to ~1.8s.
+        osd_deep_scrub_stride: "524288"
     # Ceph Tentacle added the aes256k cephx cipher and health checks that flag
     # the legacy "aes" keys. Rotation only happens when keyRotationPolicy is
     # enabled; bumping keyGeneration above the current value is what triggers it.
